@@ -1,7 +1,3 @@
-#include <string>
-#include <utility>
-#include <optional>
-
 #if defined(_WIN32)
 #include <windows.h>
 #endif
@@ -127,7 +123,7 @@ int main()
 					if (target.is_fullscreen())
 					{
 						target.set_windowed(windowedPosition, windowedSize);
-						WCORE_INFO("left fullscreen (F11)");
+						WCORE_INFO("left fullscreen");
 						return;
 					}
 
@@ -141,7 +137,7 @@ int main()
 					windowedPosition = target.position();
 					windowedSize = target.size();
 					target.set_fullscreen(*monitor);
-					WCORE_INFO("entered fullscreen on {} (F11)", monitor->name());
+					WCORE_INFO("entered fullscreen on {}", monitor->name());
 				}
 			};
 

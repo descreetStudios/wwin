@@ -24,7 +24,8 @@ namespace wwin
 		WWIN_VERSION_MINOR,
 		WWIN_VERSION_PATCH,
 	};
-	inline constexpr std::string_view CurrentVersionString{ WWIN_VERSION_STRING };
+	inline constexpr std::string_view CurrentVersionString{
+		WWIN_VERSION_STRING };
 
 	Version version() noexcept;
 	const char* version_str() noexcept;
