@@ -4,10 +4,10 @@
 
 namespace wwin
 {
-	f64 time() noexcept;
+	[[nodiscard]] f64 time() noexcept;
 
 	void set_time(f64 time) noexcept;
 
-	u64 timer_frequency() noexcept;
-	u64 timer_value() noexcept;
+	[[nodiscard]] u64 timer_frequency() noexcept;
+	[[nodiscard]] u64 timer_value() noexcept;
 } // namespace wwin

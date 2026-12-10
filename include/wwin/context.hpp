@@ -32,14 +32,14 @@ namespace wwin
 
 	bool initialized() noexcept;
 
-	RuntimeVersion runtime_version() noexcept;
-	std::string runtime_version_string();
+	[[nodiscard]] RuntimeVersion runtime_version() noexcept;
+	[[nodiscard]] std::string runtime_version_string();
 
 	using ErrorCallback = std::function<void(const ErrorInfo&)>;
 
 	void set_error_callback(ErrorCallback callback);
 
-	std::optional<ErrorInfo> last_error();
+	[[nodiscard]] std::optional<ErrorInfo> last_error();
 	void clear_last_error();
 
 	void poll_events() noexcept;

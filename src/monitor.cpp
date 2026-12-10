@@ -9,12 +9,12 @@
 
 namespace wwin
 {
-	static GLFWmonitor* native(const Monitor& monitor) noexcept
+	[[nodiscard]] static GLFWmonitor* native(const Monitor& monitor) noexcept
 	{
 		return static_cast<GLFWmonitor*>(monitor.native_handle());
 	}
 
-	static VideoMode from_glfw(const GLFWvidmode& mode) noexcept
+	[[nodiscard]] static VideoMode from_glfw(const GLFWvidmode& mode) noexcept
 	{
 		return VideoMode{
 			Size{

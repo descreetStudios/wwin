@@ -126,37 +126,39 @@ namespace wwin
 		bool valid() const noexcept { return mHandle != nullptr; }
 		explicit operator bool() const noexcept { return valid(); }
 
-		void* native_handle() const noexcept { return mHandle; }
+		[[nodiscard]] void* native_handle() 
+			const noexcept { return mHandle; }
 
 #if defined(_WIN32)
-		void* win32_window_handle() const noexcept;
-		void* win32_instance_handle() const noexcept;
+		[[nodiscard]] void* win32_window_handle() const noexcept;
+		[[nodiscard]] void* win32_instance_handle() const noexcept;
 #endif // _WIN32
 
-		void* user_pointer() const noexcept { return mUserPointer; }
+		[[nodiscard]] void* user_pointer() 
+			const noexcept { return mUserPointer; }
 		void set_user_pointer(void* pointer) noexcept;
 
 		void set_events(WindowEvents events);
 
-		bool should_close() const;
+		[[nodiscard]] bool should_close() const;
 		void set_should_close(bool close = true) const;
 
 		// This function is a no-op when ClientApi::None is used.
 		void swap_buffers() const;
 		void make_context_current() const;
 
-		std::string_view title() const;
+		[[nodiscard]] std::string_view title() const;
 		void set_title(std::string_view title);
 
-		Size size() const;
+		[[nodiscard]] Size size() const;
 		void set_size(Size size) const;
-		Size framebuffer_size() const;
-		Scale content_scale() const;
+		[[nodiscard]] Size framebuffer_size() const;
+		[[nodiscard]] Scale content_scale() const;
 
-		Point position() const;
+		[[nodiscard]] Point position() const;
 		void set_position(Point position) const;
 
-		f32 opacity() const;
+		[[nodiscard]] f32 opacity() const;
 		void set_opacity(f32 opacity) const;
 
 		void show() const;
@@ -187,27 +189,27 @@ namespace wwin
 			u32 maxWidth = 0, u32 maxHeight = 0) const;
 		void set_aspect_ratio(u32 numerator, u32 denominator) const;
 
-		std::optional<Monitor> monitor() const;
+		[[nodiscard]] std::optional<Monitor> monitor() const;
 		bool is_fullscreen() const;
 		void set_fullscreen(const Monitor& monitor, i32 refreshRate = -1) const;
 		void set_windowed(Point position, Size size) const;
 
-		Point cursor_position() const;
+		[[nodiscard]] Point cursor_position() const;
 		void set_cursor_position(Point position) const;
-		CursorMode cursor_mode() const;
+		[[nodiscard]] CursorMode cursor_mode() const;
 		void set_cursor_mode(CursorMode mode) const;
 
 		void set_raw_mouse_motion(bool enabled) const;
-		bool raw_mouse_motion() const;
+		[[nodiscard]] bool raw_mouse_motion() const;
 		void set_sticky_keys(bool enabled) const;
-		bool sticky_keys() const;
+		[[nodiscard]] bool sticky_keys() const;
 		void set_sticky_mouse_buttons(bool enabled) const;
-		bool sticky_mouse_buttons() const;
+		[[nodiscard]] bool sticky_mouse_buttons() const;
 
-		bool key_pressed(Key key) const;
-		bool mouse_button_pressed(MouseButton button) const;
+		[[nodiscard]] bool key_pressed(Key key) const;
+		[[nodiscard]] bool mouse_button_pressed(MouseButton button) const;
 
-		std::string clipboard_string() const;
+		[[nodiscard]] std::string clipboard_string() const;
 		void set_clipboard_string(std::string_view value) const;
 
 	private:

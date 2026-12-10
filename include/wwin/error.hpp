@@ -44,5 +44,5 @@ namespace wwin
 		ErrorCode mCode{ ErrorCode::Unknown };
 	};
 
-	std::string_view to_string(ErrorCode code) noexcept;
+	[[nodiscard]] std::string_view to_string(ErrorCode code) noexcept;
 } // namespace wwin

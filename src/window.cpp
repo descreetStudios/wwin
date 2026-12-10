@@ -15,12 +15,12 @@
 
 namespace wwin
 {
-	static int to_glfw(bool value) noexcept
+	[[nodiscard]] static int to_glfw(bool value) noexcept
 	{
 		return value ? GLFW_TRUE : GLFW_FALSE;
 	}
 
-	static int to_limit(u32 value) noexcept
+	[[nodiscard]] static int to_limit(u32 value) noexcept
 	{
 		if (value == 0)
 			return GLFW_DONT_CARE;
@@ -32,7 +32,7 @@ namespace wwin
 			: static_cast<int>(value);
 	}
 
-	static GLFWwindow* checked(const Window& window)
+	[[nodiscard]] static GLFWwindow* checked(const Window& window)
 	{
 		GLFWwindow* handle{ static_cast<GLFWwindow*>(
 			window.native_handle()) };
@@ -48,7 +48,7 @@ namespace wwin
 
 	struct internal::WindowCallbacks
 	{
-		static Window* from(GLFWwindow* handle) noexcept
+		[[nodiscard]] static Window* from(GLFWwindow* handle) noexcept
 		{
 			return static_cast<Window*>(glfwGetWindowUserPointer(handle));
 		}
