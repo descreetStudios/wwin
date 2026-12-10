@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(wwin VERSION 0.1.0 LANGUAGES CXX)
+project(wwin VERSION 1.0.0 LANGUAGES CXX)
 
 # Options
 option(WWIN_BUILD_TESTS "Build wwin tests" ${PROJECT_IS_TOP_LEVEL})
