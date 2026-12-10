@@ -34,6 +34,10 @@ endif()
 add_executable(wwin_tests
 	"src/smoke_test.cpp"
 	"src/version_test.cpp"
+	"src/input_test.cpp"
+	"src/monitor_test.cpp"
+	"src/context_test.cpp"
+	"src/window_test.cpp"
 )
 
 target_compile_definitions(wwin_tests PRIVATE

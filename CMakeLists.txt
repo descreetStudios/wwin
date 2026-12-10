@@ -19,6 +19,11 @@ add_library(wwin::wwin ALIAS wwin)
 
 target_sources(wwin PRIVATE
 	"src/version.cpp"
+	"src/error.cpp"
+	"src/time.cpp"
+	"src/monitor.cpp"
+	"src/context.cpp"
+	"src/window.cpp"
 )
 
 # Version
