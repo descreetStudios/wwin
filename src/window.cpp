@@ -32,7 +32,7 @@ namespace wwin
 			: static_cast<int>(value);
 	}
 
-	[[nodiscard]] static GLFWwindow* checked(const Window& window)
+	static GLFWwindow* checked(const Window& window)
 	{
 		GLFWwindow* handle{ static_cast<GLFWwindow*>(
 			window.native_handle()) };
