@@ -148,17 +148,23 @@ TEST_CASE("windows expose their win32 handles", "[window]")
 
 	wwin::Window window{ std::move(*created) };
 
-	auto hwnd = static_cast<HWND>(window.win32_window_handle());
+	REQUIRE(window.window_system() == wwin::WindowSystem::Win32);
+
+	auto hwnd = static_cast<HWND>(window.native_handle());
 	REQUIRE(hwnd != nullptr);
 	REQUIRE(IsWindow(hwnd));
 
-	auto instance = static_cast<HINSTANCE>(window.win32_instance_handle());
+	auto instance = static_cast<HINSTANCE>(window.instance());
 	REQUIRE(instance != nullptr);
 
+	REQUIRE(window.display() == nullptr);
+	REQUIRE(window.layer() == nullptr);
+
 	wwin::Window moved{ std::move(window) };
-	REQUIRE(moved.win32_window_handle() != nullptr);
-	REQUIRE(window.win32_window_handle() == nullptr);
-	REQUIRE(window.win32_instance_handle() == nullptr);
+	REQUIRE(moved.native_handle() != nullptr);
+	REQUIRE(window.native_handle() == nullptr);
+	REQUIRE(window.instance() == nullptr);
+	REQUIRE(window.window_system() == wwin::WindowSystem::Unknown);
 }
 #endif
 

@@ -10,6 +10,13 @@ if(PROJECT_IS_TOP_LEVEL)
 	set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 endif()
 
+# Ensure C++ exception unwind semantics are enabled for every target,
+# including fetched dependencies. Without this MSVC emits C4530 when
+# standard library code uses exception handling.
+if(MSVC)
+	add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/EHsc>)
+endif()
+
 # Dependencies
 include(cmake/dependencies.cmake)
 
@@ -47,6 +54,19 @@ target_link_libraries(wwin
 	PRIVATE
 		glfw
 )
+
+if(APPLE)
+	enable_language(OBJCXX)
+	target_sources(wwin PRIVATE "src/window_cocoa.mm")
+	target_link_libraries(wwin PRIVATE "-framework QuartzCore")
+elseif(UNIX)
+	if(NOT DEFINED GLFW_BUILD_X11 OR GLFW_BUILD_X11)
+		target_compile_definitions(wwin PRIVATE WWIN_USE_X11)
+	endif()
+	if(GLFW_BUILD_WAYLAND)
+		target_compile_definitions(wwin PRIVATE WWIN_USE_WAYLAND)
+	endif()
+endif()
 
 target_compile_definitions(wwin PRIVATE
 	GLFW_INCLUDE_NONE)

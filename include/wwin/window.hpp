@@ -17,7 +17,18 @@ namespace wwin
 	namespace internal
 	{
 		struct WindowCallbacks;
+		struct WindowAccess;
 	}
+
+	enum class WindowSystem : u8
+	{
+		Unknown,
+		Win32,
+		X11,
+		Wayland,
+		Android,
+		MacOS,
+	};
 
 	enum class ClientApi : i32
 	{
@@ -126,15 +137,26 @@ namespace wwin
 		bool valid() const noexcept { return mHandle != nullptr; }
 		explicit operator bool() const noexcept { return valid(); }
 
-		[[nodiscard]] void* native_handle() 
-			const noexcept { return mHandle; }
+		[[nodiscard]] WindowSystem window_system() const noexcept;
 
-#if defined(_WIN32)
-		[[nodiscard]] void* win32_window_handle() const noexcept;
-		[[nodiscard]] void* win32_instance_handle() const noexcept;
-#endif // _WIN32
+		// The platform native window: HWND on Win32, Window (XID) on
+		// X11, wl_surface* on Wayland, ANativeWindow* on Android and
+		// NSWindow* on macOS.
+		[[nodiscard]] void* native_handle() const noexcept;
 
-		[[nodiscard]] void* user_pointer() 
+		// The Win32 module instance (HINSTANCE),
+		// or nullptr elsewhere.
+		[[nodiscard]] void* instance() const noexcept;
+
+		// The X11 Display* or Wayland wl_display*,
+		// or nullptr elsewhere.
+		[[nodiscard]] void* display() const noexcept;
+
+		// The macOS CAMetalLayer* backing the window,
+		// or nullptr elsewhere.
+		[[nodiscard]] void* layer() const noexcept;
+
+		[[nodiscard]] void* user_pointer()
 			const noexcept { return mUserPointer; }
 		void set_user_pointer(void* pointer) noexcept;
 
@@ -214,6 +236,7 @@ namespace wwin
 
 	private:
 		friend struct internal::WindowCallbacks;
+		friend struct internal::WindowAccess;
 
 		explicit Window(void* handle) noexcept;
 

@@ -32,10 +32,19 @@ namespace wwin
 			: static_cast<int>(value);
 	}
 
-	static GLFWwindow* checked(const Window& window)
+	struct internal::WindowAccess
+	{
+		[[nodiscard]] static void* glfw_window(
+			const Window& window) noexcept
+		{
+			return window.mHandle;
+		}
+	};
+
+	[[nodiscard]] static GLFWwindow* checked(const Window& window)
 	{
 		GLFWwindow* handle{ static_cast<GLFWwindow*>(
-			window.native_handle()) };
+			internal::WindowAccess::glfw_window(window)) };
 
 		if (handle == nullptr)
 		{
@@ -400,20 +409,104 @@ namespace wwin
 		return std::nullopt;
 	}
 
-#if defined(_WIN32)
-	void* Window::win32_window_handle() const noexcept
+	WindowSystem Window::window_system() const noexcept
 	{
-		return mHandle != nullptr 
-			? static_cast<void*>(glfwGetWin32Window(
-				static_cast<GLFWwindow*>(mHandle))) 
-			: nullptr;
+		if (mHandle == nullptr)
+			return WindowSystem::Unknown;
+
+#if defined(_WIN32)
+		return WindowSystem::Win32;
+#elif defined(__APPLE__)
+		return WindowSystem::MacOS;
+#elif defined(__ANDROID__)
+		return WindowSystem::Android;
+#else
+		switch (glfwGetPlatform())
+		{
+		case GLFW_PLATFORM_WIN32:
+			return WindowSystem::Win32;
+		case GLFW_PLATFORM_COCOA:
+			return WindowSystem::MacOS;
+		case GLFW_PLATFORM_X11:
+			return WindowSystem::X11;
+		case GLFW_PLATFORM_WAYLAND:
+			return WindowSystem::Wayland;
+		default:
+			return WindowSystem::Unknown;
+		}
+#endif
 	}
 
-	void* Window::win32_instance_handle() const noexcept
+	void* Window::native_handle() const noexcept
 	{
+		if (mHandle == nullptr)
+			return nullptr;
+
+		GLFWwindow* handle{ static_cast<GLFWwindow*>(mHandle) };
+
+#if defined(_WIN32)
+		return static_cast<void*>(glfwGetWin32Window(handle));
+#elif defined(__APPLE__)
+		return static_cast<void*>(glfwGetCocoaWindow(handle));
+#elif defined(__ANDROID__)
+		return static_cast<void*>(glfwGetAndroidWindow(handle));
+#else
+		switch (glfwGetPlatform())
+		{
+#if defined(WWIN_USE_X11)
+		case GLFW_PLATFORM_X11:
+			return reinterpret_cast<void*>(
+				static_cast<std::uintptr_t>(glfwGetX11Window(handle)));
+#endif
+#if defined(WWIN_USE_WAYLAND)
+		case GLFW_PLATFORM_WAYLAND:
+			return static_cast<void*>(glfwGetWaylandWindow(handle));
+#endif
+		default:
+			return nullptr;
+		}
+#endif
+	}
+
+	void* Window::instance() const noexcept
+	{
+#if defined(_WIN32)
 		return mHandle != nullptr
 			? static_cast<void*>(GetModuleHandleW(nullptr))
 			: nullptr;
+#else
+		return nullptr;
+#endif
+	}
+
+	void* Window::display() const noexcept
+	{
+		if (mHandle == nullptr)
+			return nullptr;
+
+#if defined(WWIN_USE_X11) || defined(WWIN_USE_WAYLAND)
+		switch (window_system())
+		{
+#if defined(WWIN_USE_X11)
+		case WindowSystem::X11:
+			return static_cast<void*>(glfwGetX11Display());
+#endif
+#if defined(WWIN_USE_WAYLAND)
+		case WindowSystem::Wayland:
+			return static_cast<void*>(glfwGetWaylandDisplay());
+#endif
+		default:
+			return nullptr;
+		}
+#else
+		return nullptr;
+#endif
+	}
+
+#if !defined(__APPLE__)
+	void* Window::layer() const noexcept
+	{
+		return nullptr;
 	}
 #endif
 
@@ -425,7 +518,7 @@ namespace wwin
 
 	void Window::set_events(WindowEvents events)
 	{
-		checked(*this);
+		(void)checked(*this);
 		mEvents = std::move(events);
 	}
 
@@ -451,7 +544,7 @@ namespace wwin
 
 	std::string_view Window::title() const
 	{
-		checked(*this);
+		(void)checked(*this);
 		return mTitle;
 	}
 
