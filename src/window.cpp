@@ -1,5 +1,6 @@
 #include <wwin/window.hpp>
 
+#include <cstdint>
 #include <algorithm>
 #include <exception>
 #include <limits>
