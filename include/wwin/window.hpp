@@ -152,10 +152,6 @@ namespace wwin
 		// or nullptr elsewhere.
 		[[nodiscard]] void* display() const noexcept;
 
-		// The macOS CAMetalLayer* backing the window,
-		// or nullptr elsewhere.
-		[[nodiscard]] void* layer() const noexcept;
-
 		[[nodiscard]] void* user_pointer()
 			const noexcept { return mUserPointer; }
 		void set_user_pointer(void* pointer) noexcept;

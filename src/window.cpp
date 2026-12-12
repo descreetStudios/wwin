@@ -503,13 +503,6 @@ namespace wwin
 #endif
 	}
 
-#if !defined(__APPLE__)
-	void* Window::layer() const noexcept
-	{
-		return nullptr;
-	}
-#endif
-
 	void Window::set_user_pointer(void* pointer) noexcept
 	{
 		if (mHandle != nullptr)
