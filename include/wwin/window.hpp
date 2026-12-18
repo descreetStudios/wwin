@@ -133,6 +133,7 @@ namespace wwin
 		static Window create(const WindowConfig& config = {});
 		static std::optional<Window> try_create(
 			const WindowConfig& config = {}) noexcept;
+		void destroy() noexcept;
 
 		bool valid() const noexcept { return mHandle != nullptr; }
 		explicit operator bool() const noexcept { return valid(); }
@@ -235,8 +236,6 @@ namespace wwin
 		friend struct internal::WindowAccess;
 
 		explicit Window(void* handle) noexcept;
-
-		void destroy() noexcept;
 
 		void* mHandle{ nullptr };
 		WindowEvents mEvents;

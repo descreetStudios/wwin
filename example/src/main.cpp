@@ -42,7 +42,7 @@ int main()
 {
 	[[maybe_unused]] const TimerResolution timerResolution;
 
-	if (!wcore::log::init())
+	if (!wcore::log::initialize())
 	{
 		WCORE_ERROR("failed to initialize wcore logger");
 		return 1;
@@ -59,136 +59,134 @@ int main()
 		return 1;
 	}
 
-	// Window lifetime scope
+	wwin::WindowConfig config;
+	config.size = WindowSize;
+	config.title = WindowTitle;
+	config.clientApi = wwin::ClientApi::None;
+
+	wwin::Point windowedPosition{ 100, 100 };
+	wwin::Size windowedSize{ WindowSize };
+
+	auto window = wwin::Window::try_create(config);
+	if (!window)
 	{
-		wwin::WindowConfig config;
-		config.size = WindowSize;
-		config.title = WindowTitle;
-		config.clientApi = wwin::ClientApi::None;
+		WCORE_ERROR("failed to create the example window");
+		wwin::shutdown();
+		wcore::log::shutdown();
+		return 1;
+	}
 
-		wwin::Point windowedPosition{ 100, 100 };
-		wwin::Size windowedSize{ WindowSize };
+	// ------------------------------------------------------------
+	// Events
+	// ------------------------------------------------------------
 
-		auto window = wwin::Window::try_create(config);
-		if (!window)
+	wwin::WindowEvents events;
+
+	events.close = [](wwin::Window&)
 		{
-			WCORE_ERROR("failed to create the example window");
-			wwin::shutdown();
-			wcore::log::shutdown();
-			return 1;
-		}
+			WCORE_INFO("window close requested");
+		};
 
-		// ------------------------------------------------------------
-		// Events
-		// ------------------------------------------------------------
-
-		wwin::WindowEvents events;
-
-		events.close = [](wwin::Window&)
-			{
-				WCORE_INFO("window close requested");
-			};
-
-		events.resize = [](wwin::Window&, wwin::Size size)
-			{
-				if (size.width == 0 || size.height == 0)
-					return;
-				WCORE_INFO("window resized to {}x{}",
-					size.width, size.height);
-			};
-
-		events.framebufferResize = [](wwin::Window&, wwin::Size size)
-			{
-				if (size.width == 0 || size.height == 0)
-					return;
-				WCORE_INFO("framebuffer resized to {}x{}",
-					size.width, size.height);
-			};
-
-		events.key = [&windowedPosition, &windowedSize](
-			wwin::Window& target, wwin::Key key, i32,
-			wwin::Action action, wwin::Modifier)
-			{
-				if (action != wwin::Action::Press)
-					return;
-
-				if (key == wwin::Key::Escape)
-				{
-					target.set_should_close();
-					return;
-				}
-
-				if (key == wwin::Key::F11)
-				{
-					if (target.is_fullscreen())
-					{
-						target.set_windowed(windowedPosition, windowedSize);
-						WCORE_INFO("left fullscreen");
-						return;
-					}
-
-					const auto monitor = wwin::Monitor::monitor_for(target);
-					if (!monitor)
-					{
-						WCORE_WARN("cannot enter fullscreen: no monitor found");
-						return;
-					}
-
-					windowedPosition = target.position();
-					windowedSize = target.size();
-					target.set_fullscreen(*monitor);
-					WCORE_INFO("entered fullscreen on {}", monitor->name());
-				}
-			};
-
-		window->set_events(std::move(events));
-
-		WCORE_INFO("window created: {}x{}",
-			WindowSize.width, WindowSize.height);
-
-		// ------------------------------------------------------------
-		// Loop
-		// ------------------------------------------------------------
-
-		f64 lastTime{ wwin::time() };
-		u32 frames{ 0 };
-
-		while (!window->should_close())
+	events.resize = [](wwin::Window&, wwin::Size size)
 		{
-			const f64 frameStart{ wwin::time() };
+			if (size.width == 0 || size.height == 0)
+				return;
+			WCORE_INFO("window resized to {}x{}",
+				size.width, size.height);
+		};
 
-			wwin::poll_events();
+	events.framebufferResize = [](wwin::Window&, wwin::Size size)
+		{
+			if (size.width == 0 || size.height == 0)
+				return;
+			WCORE_INFO("framebuffer resized to {}x{}",
+				size.width, size.height);
+		};
 
-			++frames;
-			const f64 now{ wwin::time() };
-			if (now - lastTime >= 1.0)
+	events.key = [&windowedPosition, &windowedSize](
+		wwin::Window& target, wwin::Key key, i32,
+		wwin::Action action, wwin::Modifier)
+		{
+			if (action != wwin::Action::Press)
+				return;
+
+			if (key == wwin::Key::Escape)
 			{
-				const f64 elapsed{ now - lastTime };
-				const u32 fps{ static_cast<u32>(frames / elapsed + 0.5) };
-
-				window->set_title(WindowTitle + std::string{ " - " } +
-					std::to_string(fps) + " fps");
-
-				frames = 0;
-				lastTime = now;
+				target.set_should_close();
+				return;
 			}
 
-			const f64 target{ frameStart + TargetFrameTime };
-			const f64 remaining{ target - wwin::time() };
-			if (remaining > 0.0)
-				wwin::wait_events(remaining);
+			if (key == wwin::Key::F11)
+			{
+				if (target.is_fullscreen())
+				{
+					target.set_windowed(windowedPosition, windowedSize);
+					WCORE_INFO("left fullscreen");
+					return;
+				}
 
-			while (wwin::time() < target)
-				wwin::poll_events();
+				const auto monitor = wwin::Monitor::monitor_for(target);
+				if (!monitor)
+				{
+					WCORE_WARN("cannot enter fullscreen: no monitor found");
+					return;
+				}
+
+				windowedPosition = target.position();
+				windowedSize = target.size();
+				target.set_fullscreen(*monitor);
+				WCORE_INFO("entered fullscreen on {}", monitor->name());
+			}
+		};
+
+	window->set_events(std::move(events));
+
+	WCORE_INFO("window created: {}x{}",
+		WindowSize.width, WindowSize.height);
+
+	// ------------------------------------------------------------
+	// Loop
+	// ------------------------------------------------------------
+
+	f64 lastTime{ wwin::time() };
+	u32 frames{ 0 };
+
+	while (!window->should_close())
+	{
+		const f64 frameStart{ wwin::time() };
+
+		wwin::poll_events();
+
+		++frames;
+		const f64 now{ wwin::time() };
+		if (now - lastTime >= 1.0)
+		{
+			const f64 elapsed{ now - lastTime };
+			const u32 fps{ static_cast<u32>(frames / elapsed + 0.5) };
+
+			window->set_title(WindowTitle + std::string{ " - " } +
+				std::to_string(fps) + " fps");
+
+			frames = 0;
+			lastTime = now;
 		}
 
-		WCORE_INFO("window closed");
-	} // Window lifetime scope
+		const f64 target{ frameStart + TargetFrameTime };
+		const f64 remaining{ target - wwin::time() };
+		if (remaining > 0.0)
+			wwin::wait_events(remaining);
+
+		while (wwin::time() < target)
+			wwin::poll_events();
+	}
+
+	WCORE_INFO("window closed");
 
 	// ------------------------------------------------------------
 	// Shutdown
 	// ------------------------------------------------------------
 
+	window->destroy();
 	wwin::shutdown();
 	WCORE_INFO("wwin example shut down");
 	wcore::log::shutdown();
