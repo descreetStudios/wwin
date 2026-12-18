@@ -147,7 +147,7 @@ include(FetchContent)
 
 FetchContent_Declare(wwin
 	GIT_REPOSITORY https://github.com/descreetStudios/wwin.git
-	GIT_TAG v1.0.1
+	GIT_TAG v1.0.2
 )
 FetchContent_MakeAvailable(wwin)
 
