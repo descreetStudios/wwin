@@ -4,7 +4,7 @@ include(FetchContent)
 if(NOT TARGET wcore::wcore)
 	FetchContent_Declare(wcore
 		GIT_REPOSITORY https://github.com/descreetStudios/wcore.git
-		GIT_TAG v1.0.3
+		GIT_TAG v1.0.4
 		GIT_SHALLOW TRUE)
 
 	FetchContent_MakeAvailable(wcore)
