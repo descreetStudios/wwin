@@ -27,6 +27,17 @@
 
 > [!NOTE]
 > **macOS:** install the Xcode Command Line Tools (for the Cocoa and QuartzCore frameworks).
+>
+> **Linux:** install the X11 development packages GLFW needs. On Ubuntu/Debian:
+>
+> ```sh
+> sudo apt install build-essential cmake ninja-build pkg-config \
+>   libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxext-dev
+> ```
+>
+> Wayland support is opt-in (see `WWIN_BUILD_WAYLAND` below). To enable it,
+> install `libwayland-dev` and `libxkbcommon-dev` and configure with
+> `-DWWIN_BUILD_WAYLAND=ON`.
 
 ## Get the source
 
@@ -104,6 +115,7 @@ cmake --build build
 | --- | --- | --- |
 | `WWIN_BUILD_TESTS` | `ON` when top-level | Build the test suite |
 | `WWIN_BUILD_EXAMPLE` | `ON` when top-level | Build the example |
+| `WWIN_BUILD_WAYLAND` | `OFF` | Enable GLFW's Wayland backend on Linux (`OFF` uses X11 only) |
 
 > [!NOTE]
 > When `wwin` is added as a subdirectory of another project, tests and the

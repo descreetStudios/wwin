@@ -4,6 +4,7 @@ project(wwin VERSION 1.0.3 LANGUAGES CXX)
 # Options
 option(WWIN_BUILD_TESTS "Build wwin tests" ${PROJECT_IS_TOP_LEVEL})
 option(WWIN_BUILD_EXAMPLE "Build the wwin example" ${PROJECT_IS_TOP_LEVEL})
+option(WWIN_BUILD_WAYLAND "Build glfw with the Wayland backend on Linux" OFF)
 
 if(PROJECT_IS_TOP_LEVEL)
 	set(CMAKE_CXX_EXTENSIONS OFF)
